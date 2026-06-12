@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexFinance | Modern Expense Manager</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body class="dark-mode">
+    <div class="app-container">
+        <aside class="sidebar glass">
+            <div class="logo">
+                <i class="ri-wallet-3-fill"></i>
+                <h2>NexFinance</h2>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-target="dashboard"><i class="ri-dashboard-line"></i> Dashboard</button>
+                <button class="nav-btn" data-target="transactions"><i class="ri-exchange-rupee-line"></i> Transactions</button>
+                <button class="nav-btn" data-target="budget"><i class="ri-pie-chart-line"></i> Budget & Goals</button>
+            </nav>
+            <div class="theme-toggle">
+                <button id="themeToggleBtn"><i class="ri-sun-line"></i> Toggle Theme</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="greeting">
+                    <h1>Overview</h1>
+                    <p id="currentDate"></p>
+                </div>
+                <div class="actions">
+                    <button class="btn primary" onclick="App.ui.openModal('expense')">+ Add Expense</button>
+                    <button class="btn success" onclick="App.ui.openModal('income')">+ Add Income</button>
+                </div>
+            </header>
+
+            <div id="dashboard" class="view-section active">
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-icon"><i class="ri-bank-card-line"></i></div>
+                        <div class="stat-details">
+                            <h3>Total Balance</h3>
+                            <h2 id="totalBalance">₹0.00</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon income"><i class="ri-arrow-up-circle-line"></i></div>
+                        <div class="stat-details">
+                            <h3>Income</h3>
+                            <h2 id="totalIncome">₹0.00</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon expense"><i class="ri-arrow-down-circle-line"></i></div>
+                        <div class="stat-details">
+                            <h3>Expenses</h3>
+                            <h2 id="totalExpense">₹0.00</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon savings"><i class="ri-safe-2-line"></i></div>
+                        <div class="stat-details">
+                            <h3>Monthly Savings</h3>
+                            <h2 id="monthlySavings">₹0.00</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-bottom">
+                    <div class="chart-container glass">
+                        <h3>Expense Distribution</h3>
+                        <canvas id="expenseChart" width="300" height="300"></canvas>
+                        <div id="emptyChart" class="empty-state hidden">No data to display</div>
+                    </div>
+
+                    <div class="recent-transactions glass">
+                        <div class="section-header">
+                            <h3>Recent Transactions</h3>
+                        </div>
+                        <ul id="recentList" class="transaction-list">
+                            </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="transactions" class="view-section">
+                <div class="glass full-height-card">
+                    <div class="controls-row">
+                        <input type="text" id="searchInput" placeholder="Search transactions...">
+                        <select id="filterCategory">
+                            <option value="All">All Categories</option>
+                            <option value="Food">Food</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Others">Others</option>
+                        </select>
+                        <button class="btn secondary" onclick="App.data.exportData()"><i class="ri-download-line"></i> Export JSON</button>
+                    </div>
+                    <ul id="fullTransactionList" class="transaction-list large">
+                        </ul>
+                </div>
+            </div>
+
+            <div id="budget" class="view-section">
+                <div class="glass full-height-card">
+                    <h3>Budget Management</h3>
+                    <div class="budget-setup">
+                        <input type="number" id="budgetInput" placeholder="Set Monthly Budget Limit">
+                        <button class="btn primary" onclick="App.logic.setBudget()">Set Budget</button>
+                    </div>
+                    <div class="budget-status">
+                        <h4>Budget Utilization</h4>
+                        <div class="progress-bar">
+                            <div id="budgetFill" class="progress-fill"></div>
+                        </div>
+                        <p id="budgetStatusText">0% Used ($0 / $0)</p>
+                        <p id="healthScore" class="health-score"></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="transactionModal" class="modal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Transaction</h3>
+                <button class="close-btn" onclick="App.ui.closeModal()"><i class="ri-close-line"></i></button>
+            </div>
+            <form id="transactionForm">
+                <input type="hidden" id="transType">
+                <input type="hidden" id="transId">
+                
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" id="amount" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="category" required>
+                        </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes</label>
+                    <input type="text" id="notes" placeholder="Optional notes...">
+                </div>
+                
+                <button type="submit" class="btn primary full-width">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
